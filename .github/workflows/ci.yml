@@ -1,0 +1,25 @@
+name: Build and verify
+on:
+  pull_request:
+  push:
+    branches: [main, build/leadflow-crm]
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: npm run build
+  backend-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --prefix server
+      - run: node --check server/index.js && node --check server/routes/auth.js && node --check server/routes/leads.js && node --check server/models/Lead.js && node --check server/middleware/auth.js
